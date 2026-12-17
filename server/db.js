@@ -7,26 +7,30 @@ const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
 });
 
-pool.on('connect', async (client) => {
-    console.log('Connected to the PostgreSQL database.');
+export const isDatabaseConfigured = () => Boolean(process.env.DATABASE_URL);
 
-    // Create necessary tables using Postgres syntax (SERIAL instead of AUTOINCREMENT)
-    await client.query(`CREATE TABLE IF NOT EXISTS contacts (
+export async function initializeDatabase() {
+    if (!isDatabaseConfigured()) {
+        return false;
+    }
+
+    await pool.query(`CREATE TABLE IF NOT EXISTS contacts (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       email TEXT NOT NULL,
       message TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )`).catch(err => console.error('Error creating contacts table:', err.message));
+    )`);
 
-    await client.query(`CREATE TABLE IF NOT EXISTS freelancers (
+    await pool.query(`CREATE TABLE IF NOT EXISTS freelancers (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       role TEXT NOT NULL,
       skills TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )`).catch(err => console.error('Error creating freelancers table:', err.message));
-});
+    )`);
+    return true;
+}
 
 // Create a wrapper to keep compatibility with existing SQLite db.all and db.run methods
 const db = {
@@ -38,7 +42,7 @@ const db = {
             callback(err, null);
         }
     },
-    run: async function (sql, params, callback) => {
+    run: async function (sql, params, callback) {
         try {
             // Convert SQLite parameter markers (?) to PostgreSQL markers ($1, $2, etc.)
             let pgSql = sql;

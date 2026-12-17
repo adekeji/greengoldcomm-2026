@@ -73,6 +73,10 @@ h3 { font-size: 2rem; margin-bottom: 1rem; }
   color: var(--color-primary-green);
 }
 
+.text-error {
+  color: #b91c1c;
+}
+
 /* Glasscard Utilities */
 .glass-card {
   background: var(--grad-glass);

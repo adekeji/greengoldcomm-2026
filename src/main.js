@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Fetch freelancers from backend
   const fetchFreelancers = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/freelancers');
+      const response = await fetch('/api/freelancers');
       const result = await response.json();
 
       // If we got data and there's content, we could dynamically populate the DOM here
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.innerText = "Sending...";
 
       try {
-        const response = await fetch('http://localhost:3000/api/contact', {
+        const response = await fetch('/api/contact', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -65,15 +65,25 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify(payload)
         });
 
+        const result = await response.json();
         if (response.ok) {
+          statusDiv.innerText = 'Message sent!';
+          statusDiv.classList.remove('text-error');
+          statusDiv.classList.add('text-green');
           statusDiv.style.display = 'block';
           contactForm.reset();
         } else {
-          alert('Failed to send message.');
+          statusDiv.innerText = result.error || 'Failed to send message.';
+          statusDiv.classList.remove('text-green');
+          statusDiv.classList.add('text-error');
+          statusDiv.style.display = 'block';
         }
       } catch (err) {
         console.error(err);
-        alert('Server connection error.');
+        statusDiv.innerText = 'Could not send your message. Please try again later.';
+        statusDiv.classList.remove('text-green');
+        statusDiv.classList.add('text-error');
+        statusDiv.style.display = 'block';
       } finally {
         btn.disabled = false;
         btn.innerText = "Send Message";
